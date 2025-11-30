@@ -1,0 +1,33 @@
+<?php
+session_start();
+include "db.php";
+
+// ✅ Check if user is logged in
+if (!isset($_SESSION['user_id'])) {
+    die("Error: User not logged in.");
+}
+
+// ✅ Validate and sanitize inputs
+$user_id = (int)$_SESSION['user_id'];
+$webinar_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+
+if ($webinar_id <= 0) {
+    die("Error: Invalid webinar ID.");
+}
+
+// ✅ Use prepared statement to prevent SQL injection
+$stmt = $conn->prepare("INSERT INTO registrations (user_id, webinar_id) VALUES (?, ?)");
+$stmt->bind_param("ii", $user_id, $webinar_id);
+
+if ($stmt->execute()) {
+    // Redirect on success
+    header("Location: my_workshops.php");
+    exit();
+} else {
+    // Show error if query fails
+    die("Database Error: " . $stmt->error);
+}
+
+$stmt->close();
+$conn->close();
+?>

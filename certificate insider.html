@@ -1,0 +1,48 @@
+php_code = '''
+<?php
+session_start();
+include "db.php";
+
+$user_id = $_SESSION['user_id'];
+$webinar_id = $_GET['id'];
+
+// Get student + webinar
+$user = mysqli_fetch_assoc(mysqli_query($conn, "SELECT name FROM users WHERE id=$user_id"));
+$webinar = mysqli_fetch_assoc(mysqli_query($conn, "SELECT title FROM webinars WHERE id=$webinar_id"));
+
+// certificate filename format (same as you saved earlier)
+$certificateName = $user['name'] . "-" . $webinar['title'] . ".pdf";
+$certificatePath = "certificates/" . $certificateName;
+?>
+<!DOCTYPE html>
+<html>
+<head>
+<title>View Certificate</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand">Your Certificate</a>
+    <a href="my_workshops.php" class="btn btn-light btn-sm">Back</a>
+  </div>
+</nav>
+
+<div class="container mt-4">
+<?php
+if (file_exists($certificatePath)) {
+    echo "<embed src='$certificatePath' type='application/pdf' width='100%' height='650px' />";
+    echo "<br><a href='$certificatePath' download class='btn btn-primary mt-3'>Download Certificate</a>";
+} else {
+    echo "<h4 class='text-danger'>Certificate not generated yet</h4>";
+}
+?>
+</div>
+
+</body>
+</html>
+'''
+
+print("PHP code for view_certificate.php cannot be executed directly in Colab's Python kernel. Displaying as text:\n")
+print(php_code)

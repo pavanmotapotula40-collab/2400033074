@@ -1,0 +1,48 @@
+php_code = '''
+<?php
+session_start();
+include "db.php";
+require "dompdf/autoload.inc.php";
+
+use Dompdf\Dompdf;
+
+$user_id = $_SESSION['user_id'];
+$webinar_id = $_GET['id'];
+
+// Get user details
+$user = mysqli_fetch_assoc(mysqli_query($conn,
+    "SELECT name FROM users WHERE id=$user_id"
+));
+
+// Get webinar details
+$webinar = mysqli_fetch_assoc(mysqli_query($conn,
+    "SELECT title, date FROM webinars WHERE id=$webinar_id"
+));
+
+$student_name = $user['name'];
+$webinar_title = $webinar['title'];
+$webinar_date = $webinar['date'];
+
+$html = "
+<div style='text-align:center; border: 8px solid #000; padding:50px; font-family: Arial;'>
+    <h1 style='font-size:40px;'>Certificate of Completion</h1>
+    <p style='font-size:25px;'>This certificate is proudly presented to</p>
+    <h2 style='font-size:35px; margin-top:-10px;'>$student_name</h2>
+    <p style='font-size:22px;'>for successfully participating in the webinar</p>
+    <h2 style='font-size:30px; margin-top:-10px;'>\"$webinar_title\"</h2>
+    <p style='font-size:20px;'>held on <b>$webinar_date</b></p>
+    <br><br>
+    <p style='font-size:18px;'>EduWeb Connect – Online Webinars & Workshops Platform</p>
+</div>
+";
+
+$dompdf = new Dompdf();
+$dompdf->loadHtml($html);
+$dompdf->setPaper('A4', 'landscape');
+$dompdf->render();
+$dompdf->stream("Certificate.pdf", ["Attachment" => 1]);
+?>
+'''
+
+print("PHP code for certificate.php cannot be executed directly in Colab's Python kernel. Displaying as text:\n")
+print(php_code)
